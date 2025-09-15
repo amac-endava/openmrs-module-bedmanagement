@@ -751,4 +751,21 @@
         <comment>Renaming column column_number to bed_column_number in table bed_location_map because column_number is a reserved word in MySQL 8.0.2 and later</comment>
         <renameColumn columnDataType="int" newColumnName="bed_column_number" oldColumnName="column_number" tableName="bed_location_map" />
     </changeSet>
+
+    <changeSet id="BM_202509150001" author="bedmanagement">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="bed" />
+            <not>
+                <columnExists tableName="bed" columnName="state" />
+            </not>
+        </preConditions>
+        <comment>
+            Add state column to bed table to track bed maintenance state
+        </comment>
+        <addColumn tableName="bed">
+            <column name="state" type="varchar(50)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

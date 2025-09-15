@@ -1,6 +1,7 @@
 package org.openmrs.module.bedmanagement.entity;
 
 import org.openmrs.BaseOpenmrsData;
+import org.openmrs.module.bedmanagement.constants.BedState;
 
 import java.util.Set;
 
@@ -13,6 +14,8 @@ public class Bed extends BaseOpenmrsData {
 	private BedType bedType;
 	
 	private String status;
+	
+	private BedState state;
 	
 	private Set<BedTagMap> bedTagMap;
 	
@@ -38,6 +41,14 @@ public class Bed extends BaseOpenmrsData {
 	
 	public void setStatus(String status) {
 		this.status = status;
+	}
+	
+	public BedState getState() {
+		return state;
+	}
+	
+	public void setState(BedState state) {
+		this.state = state;
 	}
 	
 	public BedType getBedType() {

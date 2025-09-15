@@ -34,6 +34,7 @@
 
         <property name="bedNumber" type="java.lang.String" column="bed_number" length="10"/>
         <property name="status" type="java.lang.String" column="status" length="20"/>
+        <property name="state" type="org.openmrs.module.bedmanagement.constants.BedState" column="state" length="50"/>
 
         <many-to-one name="bedType" class="org.openmrs.module.bedmanagement.entity.BedType" column="bed_type_id" lazy="false"/>
 
