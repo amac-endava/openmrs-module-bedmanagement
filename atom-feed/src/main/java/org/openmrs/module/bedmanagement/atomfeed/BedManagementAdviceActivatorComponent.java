@@ -22,13 +22,16 @@ public class BedManagementAdviceActivatorComponent implements BedManagementActiv
 	
 	private final BedTagMapAdvice bedTagMapAdvice;
 	
+	private final BedAdvice bedAdvice;
+	
 	public BedManagementAdviceActivatorComponent() {
-		this(new BedAssignmentAdvice(), new BedTagMapAdvice());
+		this(new BedAssignmentAdvice(), new BedTagMapAdvice(), new BedAdvice());
 	}
 	
-	public BedManagementAdviceActivatorComponent(BedAssignmentAdvice bedAssignmentAdvice, BedTagMapAdvice bedTagMapAdvice) {
+	public BedManagementAdviceActivatorComponent(BedAssignmentAdvice bedAssignmentAdvice, BedTagMapAdvice bedTagMapAdvice, BedAdvice bedAdvice) {
 		this.bedAssignmentAdvice = bedAssignmentAdvice;
 		this.bedTagMapAdvice = bedTagMapAdvice;
+		this.bedAdvice = bedAdvice;
 	}
 	
 	protected void addAdvice(Class<?> advicePoint, Advice advice) {
@@ -45,11 +48,13 @@ public class BedManagementAdviceActivatorComponent implements BedManagementActiv
 	public void started() {
 		addAdvice(BedManagementService.class, bedAssignmentAdvice);
 		addAdvice(BedTagMapService.class, bedTagMapAdvice);
+		addAdvice(BedManagementService.class, bedAdvice);
 	}
 	
 	@Override
 	public void willStop() {
 		removeAdvice(BedManagementService.class, bedAssignmentAdvice);
 		removeAdvice(BedTagMapService.class, bedTagMapAdvice);
+		removeAdvice(BedManagementService.class, bedAdvice);
 	}
 }

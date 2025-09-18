@@ -211,4 +211,99 @@ public class BedResourceTest extends MainResourceControllerTest {
 		MockHttpServletRequest getRequest = request(RequestMethod.GET, getURI() + "/" + AVAILABLE_BED_UUID);
 		System.out.println(deserialize(handle(getRequest)));
 	}
+	
+	@Test
+	public void shouldCreateBedWithState() throws Exception {
+		SimpleObject bed = new SimpleObject();
+		bed.add("bedNumber", "TEST-BED-001");
+		bed.add("bedType", "General Bed");
+		bed.add("row", 5);
+		bed.add("column", 5);
+		bed.add("locationUuid", "8d6c993e-c2cc-11de-8d13-0010c6dffd0f");
+		bed.add("status", "AVAILABLE");
+		bed.add("state", "NEW");
+		
+		MockHttpServletRequest request = request(RequestMethod.POST, getURI());
+		request.setContent(new ObjectMapper().writeValueAsString(bed).getBytes());
+		
+		SimpleObject response = deserialize(handle(request));
+		Assert.assertNotNull(response.get("uuid"));
+		Assert.assertEquals("NEW", response.get("state"));
+	}
+	
+	@Test
+	public void shouldCreateBedWithDefaultState() throws Exception {
+		SimpleObject bed = new SimpleObject();
+		bed.add("bedNumber", "TEST-BED-002");
+		bed.add("bedType", "General Bed");
+		bed.add("row", 6);
+		bed.add("column", 6);
+		bed.add("locationUuid", "8d6c993e-c2cc-11de-8d13-0010c6dffd0f");
+		bed.add("status", "AVAILABLE");
+		// No state provided - should default to NEW
+		
+		MockHttpServletRequest request = request(RequestMethod.POST, getURI());
+		request.setContent(new ObjectMapper().writeValueAsString(bed).getBytes());
+		
+		SimpleObject response = deserialize(handle(request));
+		Assert.assertNotNull(response.get("uuid"));
+		Assert.assertEquals("NEW", response.get("state"));
+	}
+	
+	@Test
+	public void shouldUpdateBedState() throws Exception {
+		SimpleObject updateData = new SimpleObject();
+		updateData.add("state", "NEEDS_MAINTENANCE");
+		
+		MockHttpServletRequest request = request(RequestMethod.POST, getURI() + "/" + getUuid());
+		request.setContent(new ObjectMapper().writeValueAsString(updateData).getBytes());
+		
+		SimpleObject response = deserialize(handle(request));
+		Assert.assertEquals("NEEDS_MAINTENANCE", response.get("state"));
+	}
+	
+	@Test
+	public void shouldGetBedWithState() throws Exception {
+		MockHttpServletRequest request = request(RequestMethod.GET, getURI() + "/" + getUuid());
+		SimpleObject response = deserialize(handle(request));
+		
+		Assert.assertNotNull(response.get("uuid"));
+		Assert.assertNotNull(response.get("state"));
+	}
+	
+	@Test(expected = IllegalPropertyException.class)
+	public void shouldFailWithInvalidBedState() throws Exception {
+		SimpleObject bed = new SimpleObject();
+		bed.add("bedNumber", "TEST-BED-003");
+		bed.add("bedType", "General Bed");
+		bed.add("row", 7);
+		bed.add("column", 7);
+		bed.add("locationUuid", "8d6c993e-c2cc-11de-8d13-0010c6dffd0f");
+		bed.add("status", "AVAILABLE");
+		bed.add("state", "INVALID_STATE");
+		
+		MockHttpServletRequest request = request(RequestMethod.POST, getURI());
+		request.setContent(new ObjectMapper().writeValueAsString(bed).getBytes());
+		
+		handle(request);
+	}
+	
+	@Test
+	public void shouldCreateBedWithOutOfOrderState() throws Exception {
+		SimpleObject bed = new SimpleObject();
+		bed.add("bedNumber", "TEST-BED-004");
+		bed.add("bedType", "General Bed");
+		bed.add("row", 8);
+		bed.add("column", 8);
+		bed.add("locationUuid", "8d6c993e-c2cc-11de-8d13-0010c6dffd0f");
+		bed.add("status", "AVAILABLE");
+		bed.add("state", "OUT_OF_ORDER");
+		
+		MockHttpServletRequest request = request(RequestMethod.POST, getURI());
+		request.setContent(new ObjectMapper().writeValueAsString(bed).getBytes());
+		
+		SimpleObject response = deserialize(handle(request));
+		Assert.assertNotNull(response.get("uuid"));
+		Assert.assertEquals("OUT_OF_ORDER", response.get("state"));
+	}
 }

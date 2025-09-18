@@ -21,6 +21,7 @@ import org.openmrs.Location;
 import org.openmrs.api.LocationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.bedmanagement.constants.BedStatus;
+import org.openmrs.module.bedmanagement.constants.BedState;
 import org.openmrs.module.bedmanagement.entity.Bed;
 import org.openmrs.module.bedmanagement.entity.BedLocationMapping;
 import org.openmrs.module.bedmanagement.entity.BedType;
@@ -45,6 +46,7 @@ import org.openmrs.module.webservices.rest.web.response.IllegalPropertyException
 import org.openmrs.module.webservices.rest.web.response.ResourceDoesNotSupportOperationException;
 import org.openmrs.module.webservices.rest.web.response.ResponseException;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Resource(name = RestConstants.VERSION_1 + "/bed", supportedClass = Bed.class, supportedOpenmrsVersions = { "1.9.* - 9.*" })
@@ -61,6 +63,7 @@ public class BedResource extends DelegatingCrudResource<Bed> {
 			description.addProperty("row");
 			description.addProperty("column");
 			description.addProperty("status", Representation.DEFAULT);
+			description.addProperty("state", Representation.DEFAULT);
 			return description;
 		}
 		if ((rep instanceof FullRepresentation)) {
@@ -72,6 +75,7 @@ public class BedResource extends DelegatingCrudResource<Bed> {
 			description.addProperty("row");
 			description.addProperty("column");
 			description.addProperty("status", Representation.FULL);
+			description.addProperty("state", Representation.FULL);
 			return description;
 		}
 		return null;
@@ -102,6 +106,7 @@ public class BedResource extends DelegatingCrudResource<Bed> {
 		description.addProperty("row");
 		description.addProperty("column");
 		description.addProperty("status", Representation.DEFAULT);
+		description.addProperty("state", Representation.DEFAULT);
 		return description;
 	}
 	
@@ -110,7 +115,8 @@ public class BedResource extends DelegatingCrudResource<Bed> {
 		ModelImpl modelImpl = ((ModelImpl) super.getGETModel(rep));
 		modelImpl.property("id", new IntegerProperty()).property("uuid", new StringProperty())
 		        .property("row", new IntegerProperty()).property("column", new IntegerProperty())
-		        .property("bedNumber", new StringProperty()).property("status", new StringProperty());
+		        .property("bedNumber", new StringProperty()).property("status", new StringProperty())
+		        .property("state", new StringProperty());
 		return modelImpl;
 	}
 	
@@ -235,6 +241,17 @@ public class BedResource extends DelegatingCrudResource<Bed> {
 			if (properties.get("status") != null)
 				bed.setStatus((String) properties.get("status"));
 			
+			if (properties.get("state") != null) {
+				String stateStr = (String) properties.get("state");
+				try {
+					BedState state = BedState.valueOf(stateStr);
+					bed.setState(state);
+				} catch (IllegalArgumentException e) {
+					throw new IllegalPropertyException("Invalid bed state. Valid values are: " + 
+						Arrays.toString(BedState.values()));
+				}
+			}
+			
 			if (bedType != null) {
 				bed.setBedType(bedType);
 			}
@@ -246,6 +263,19 @@ public class BedResource extends DelegatingCrudResource<Bed> {
 			bed.setBedNumber((String) properties.get("bedNumber"));
 			bed.setStatus(properties.get("status") != null ? (String) properties.get("status") : "AVAILABLE");
 			bed.setBedType(bedType);
+			
+			if (properties.get("state") != null) {
+				String stateStr = (String) properties.get("state");
+				try {
+					BedState state = BedState.valueOf(stateStr);
+					bed.setState(state);
+				} catch (IllegalArgumentException e) {
+					throw new IllegalPropertyException("Invalid bed state. Valid values are: " + 
+						Arrays.toString(BedState.values()));
+				}
+			} else {
+				bed.setState(BedState.NEW); // Default state for new beds
+			}
 		}
 		
 		return bed;
